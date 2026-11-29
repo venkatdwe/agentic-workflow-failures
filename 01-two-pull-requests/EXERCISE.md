@@ -1,6 +1,6 @@
 # Exercise: Predict, Then Measure
 
-Answer all three from the concepts before running anything. Then run
+Answer the first three from the concepts before running anything. Then run
 `just lab-01` and check yourself against `verify.py`.
 
 ---
@@ -21,6 +21,11 @@ Run `just lab-01-return --redo-fail-rate 0`, so re-verifying a correct unit can
 never go red. The new reds disappear and the loop settles on lap 2. When you send back the whole
 change, how many parts are still redone, how many test runs does it still cost,
 and why are those two numbers structural?
+
+**4. Your turn: write the fix.**
+Run `just lab-01-yourturn`. A signup step charges a card and posts a welcome
+message, gets killed between doing and recording, and runs again. It prints two
+FAILs. Fix the two TODOs in `welcome()` in `your_turn.py` until both say PASS.
 
 ---
 
@@ -45,3 +50,21 @@ reds are what makes batch returns *feel* broken; the re-execution and
 test-run counts are what make them *expensive*, every single time. Also
 worth reading off the run: 3 passing parts came back with a different output
 hash. Different, not better — nothing was wrong with them.
+
+**4.** Two changes in `welcome()`:
+
+```python
+# TODO 1: the same key on every attempt of this job and this step
+key = f"{JOB_ID}:welcome:charge"
+
+# TODO 2: no key on the chat service, so look before you post
+found = chat_search(CHANNEL, f"[{JOB_ID}]")
+if not found:
+    chat_post(CHANNEL, f"Welcome aboard, Ada! [{JOB_ID}]")
+```
+
+The first is the idempotency key, built from the job and the step so a retry
+sends the same one. The second is reconciliation: ask the system you changed
+whether it already happened. A random key per attempt (`uuid4()`) is the most
+common way this goes wrong in real code: it looks like a key and protects
+nothing.

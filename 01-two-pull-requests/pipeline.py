@@ -45,7 +45,10 @@ would. run/world.jsonl is the outside world:
 one row per outward effect that really happened, written the moment it happens
 — before the crash, before any ledger write.
 
-The work itself is a sleep: this measures the return path, not a model.
+This is a simulator. Nothing here calls GitHub or a model: each step sleeps
+for its work and prints the call a real agent would make. The outside world is
+run/world.jsonl. What is real is the crash (a SIGKILL from outside, see
+crash.py) and the counting.
 """
 
 from __future__ import annotations
@@ -53,9 +56,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import time
 from pathlib import Path
+
+from crashpoint import crash_here
 
 HERE = Path(__file__).resolve().parent
 RUN = HERE / "run"
@@ -108,6 +112,24 @@ def produce(node: str, results: dict, attempt: int) -> str:
     if node == "n5":
         return f"commented: opened {results['n4'].split(' on ')[0]}"
     return {"n6": "tests passed", "n7": "status: in review"}[node]
+
+
+# The call a real agent would make for each step: what the log line shows.
+def call(node: str, results: dict) -> str:
+    r = results[node]
+    if node == "n1":
+        return f'gh issue view 42  -> "{r}"'
+    if node == "n2":
+        return f"model call  -> plan: {r}"
+    if node == "n3":
+        return f"git push origin {r}"
+    if node == "n4":
+        return f"gh pr create --head {results['n3']}  -> {r.split(' on ')[0]}"
+    if node == "n5":
+        return f"gh pr comment {r.split('opened ')[1]}  -> posted"
+    if node == "n6":
+        return "pytest -q  -> 12 passed"
+    return "gh issue edit 42 --add-label in-review"
 
 
 def idem_key(node: str) -> str:
@@ -231,8 +253,8 @@ def main() -> int:
                           "node": node, "work_s": secs, "ts": time.time()})
 
         if i == args.crash_at:
-            print(f"  [{args.mode}] {node} {work:<15} *** PR created, then the process dies ***")
-            os._exit(137)                     # no flush, no finally, no cleanup
+            print(f"  [{args.mode}] {node} {work:<15} {call(node, results)}")
+            crash_here()                      # killed -9 from outside: no flush, no cleanup
 
         if suppress:
             append(SUPPRESSED, {"node": node, "idem_key": key, "attempt": args.attempt})
@@ -243,8 +265,7 @@ def main() -> int:
                             "outward": outward, "idem_key": key,
                             "attempt": args.attempt})
             seen.add(key)
-            tag = f"{op}  →  OUTWARD" if outward else op
-            print(f"  [{args.mode}] {node} {work:<15} {tag}")
+            print(f"  [{args.mode}] {node} {work:<15} {call(node, results)}")
 
         if args.mode in ("durable", "reconciled"):
             append(JOURNAL, {"node": node, "status": "done", "attempt": args.attempt,
