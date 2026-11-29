@@ -102,7 +102,13 @@ def check() -> int:
         mark = "PASS" if n == 1 else "FAIL"
         ok &= n == 1
         print(f"  {mark}  {what:<17} {n}   (want 1)")
-    return 0 if ok else 1
+    if ok:
+        print("\n  Both effects happened once, crash and all. Compare your fix with the")
+        print("  answer at the end of EXERCISE.md.")
+    else:
+        print("\n  Not yet, and that's expected the first time. Open your_turn.py, fix")
+        print("  TODO 1 and TODO 2 in welcome(), then run: just lab-01-yourturn")
+    return 0
 
 
 def main() -> int:

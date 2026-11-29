@@ -85,7 +85,7 @@ lab-01-tour:
     step 5 "Part 2: the agent's own check loop" "One of four parts fails its test. First the whole change goes back each lap, then only the failed part." "20 test runs vs 5, and new reds only when the whole change goes back"
     j lab-01-return
     step 6 "Your turn" "A signup step charges a card and posts a message, gets killed, and runs again." "two FAILs. Fix the two TODOs in your_turn.py until both say PASS"
-    j lab-01-yourturn || true
+    j lab-01-yourturn
     echo; echo "  Done. Every step: trust the verify block, not the log. The log says complete every time."
 
 # all five, in the order the video walks them
