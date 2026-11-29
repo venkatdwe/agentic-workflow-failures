@@ -27,9 +27,9 @@ watch for in each, is in [01-two-pull-requests/README.md](01-two-pull-requests/R
 
 ## The labs
 
-| # | Lab | What it shows |
-|---|---|---|
-| 01 | [Two pull requests for one issue](01-two-pull-requests/) | An agent crashes mid-run and opens a second pull request on restart. Fix it with an idempotency key, a journal and reconciliation, then see what the agent's own check loop costs when it sends back the whole change. |
+| # | Lab | Video | What it shows |
+|---|---|---|---|
+| 01 | [Two pull requests for one issue](01-two-pull-requests/) | [Watch](https://youtu.be/JqoyXqhXQRg) | An agent crashes mid-run and opens a second pull request on restart. Fix it with an idempotency key, a journal and reconciliation, then see what the agent's own check loop costs when it sends back the whole change. |
 
 Each lab folder has a `README.md` (what is measured and how) and an
 `EXERCISE.md` (predict the result, then run it).

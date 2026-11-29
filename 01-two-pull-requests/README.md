@@ -1,5 +1,7 @@
 # Lab repro 01 — Two pull requests for one issue
 
+The video: https://youtu.be/JqoyXqhXQRg
+
 Every number in the piece comes from here. Nothing in the module is a vendor
 benchmark or a figure from a blog post: you run these commands and read
 the counts off your own terminal.
